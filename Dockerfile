@@ -3,7 +3,7 @@
 #   docker build -t meteo-api .
 #   docker run -p 8081:8081 --env-file .env meteo-api
 # ══════════════════════════════════════════════════════════
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-25 AS build
 WORKDIR /workspace
 COPY pom.xml .
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:go-offline -q || true
@@ -11,7 +11,7 @@ COPY src src
 RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -ntp package -DskipTests && cp target/*.jar app.jar
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
 COPY --from=build --chown=app:app /workspace/app.jar app.jar
